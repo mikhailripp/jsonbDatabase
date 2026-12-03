@@ -22,7 +22,6 @@ if [ -f guardian.jsonl.gz ]; then
     | sed -e 's/\\/\\x5C/g' \
     | docker compose exec -T db psql -U postgres -d "${DBNAME}" \
         -c 'BEGIN' \
-        -c 'DROP TABLE IF EXISTS guardian_articles' \
         -c 'CREATE TABLE guardian_articles (data jsonb NOT NULL)' \
         -c '\copy guardian_articles(data) FROM STDIN FREEZE' \
         -c 'COMMIT'
@@ -30,7 +29,6 @@ elif [ -f guardian.jsonl ]; then
   sed -e 's/\\/\\x5C/g' guardian.jsonl \
     | docker compose exec -T db psql -U postgres -d "${DBNAME}" \
         -c 'BEGIN' \
-        -c 'DROP TABLE IF EXISTS guardian_articles' \
         -c 'CREATE TABLE guardian_articles (data jsonb NOT NULL)' \
         -c '\copy guardian_articles(data) FROM STDIN FREEZE' \
         -c 'COMMIT'

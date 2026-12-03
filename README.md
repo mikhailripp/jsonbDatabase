@@ -22,7 +22,6 @@ docker compose up -d
 4. Wait a few seconds for PostgreSQL to initialize, then create the database and import both datasets:
 
 ```bash
-chmod +x createdb
 ./createdb
 ```
 
