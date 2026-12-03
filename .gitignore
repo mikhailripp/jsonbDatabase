@@ -1,0 +1,5 @@
+guardian.jsonl
+articles/
+.DS_Store
+__pycache__/
+guardian.jsonl
