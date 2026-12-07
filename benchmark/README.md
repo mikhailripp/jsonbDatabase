@@ -1,8 +1,19 @@
-# pgbench - Aufgabe 1 (JSONB)
+# pgbench-Aufgabe
+
+## Vorbereitung
+zunächst müssen die folgenden zwei Dateien kopiert werden:
+
+```sh
+docker compose cp benchmark/run_baseline.sh db:/tmp/run_baseline.sh
+docker compose cp benchmark/pgbench.sql db:/tmp/pgbench.sql
+```
 
 ## Ausfuehren
 
 Mit den folgenden Commands koennen die Benchmarks fuer die queries durchlaufen werden:
+1. starte Benchmark vor der Optimierung
+2. führe Optimierung aus
+3. starte Benchmark nach der Optimierung
 
 ```sh
 docker compose exec -T db sh /tmp/run_baseline.sh /tmp/pgbench.sql /tmp/lauf-vorher
