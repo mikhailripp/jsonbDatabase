@@ -64,3 +64,40 @@ CROSS JOIN jsonb_array_elements_text(
 ) author_name
 JOIN articles_rel ON (articles_rel.external_id = articles.data->>'id')
 JOIN authors ON (authors.name = author_name AND authors.external_id IS NULL);
+
+INSERT INTO topics (topic)
+SELECT DISTINCT topic
+FROM articles, jsonb_array_elements_text(data->'topics') topic;
+
+
+-- This query takes to long, splitting it into 2 and materializing the first
+-- worked. Splitting into 2 via subqueries didn't.
+--
+--INSERT INTO article_topics (article_id, topic_id)
+---- some articles have the same topic listed multiple times
+---- (specifically: the same display name, but that is the only data for the
+---- topics included in the dump)
+--SELECT DISTINCT articles_rel.article_id, topics.topic_id
+--FROM articles
+--CROSS JOIN jsonb_array_elements_text(articles.data->'topics') topic
+--JOIN articles_rel ON (articles_rel.external_id = articles.data->>'id')
+--JOIN topics ON (topics.topic = topic);
+
+-- workaround: this is essentially a temporary meterialized view
+CREATE TEMPORARY TABLE article_topic_helper AS
+SELECT data->>'id' external_id, topics.topic_id
+FROM articles
+CROSS JOIN jsonb_array_elements_text(articles.data->'topics') topic
+--JOIN articles_rel ON (articles_rel.external_id = articles.data->>'id')
+JOIN topics ON (topics.topic = topic.value);
+
+
+INSERT INTO article_topics (article_id, topic_id)
+-- some articles have the same topic listed multiple times
+-- (specifically: the same display name, but that is the only data for the
+-- topics included in the dump)
+SELECT DISTINCT articles_rel.article_id, article_topic_helper.topic_id
+FROM article_topic_helper
+JOIN articles_rel ON (
+        articles_rel.external_id = article_topic_helper.external_id
+);

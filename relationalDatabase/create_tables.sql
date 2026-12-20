@@ -81,8 +81,13 @@ CREATE TABLE article_authors (
 	PRIMARY KEY (article_id, author_id)
 );
 
+CREATE TABLE topics (
+	topic_id bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+	topic text UNIQUE NOT NULL CHECK (topic <> '')
+);
+
 CREATE TABLE article_topics (
 	article_id bigint REFERENCES articles_rel,
-	topic text CHECK (topic <> '') ,
-	PRIMARY KEY (article_id, topic)
+	topic_Id bigint REFERENCES topics,
+	PRIMARY KEY (article_id, topic_id)
 );
