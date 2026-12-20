@@ -1,0 +1,7 @@
+BEGIN;
+\ir create_tables.sql
+\ir migrate_spiegel.sql
+\ir migrate_guardian.sql
+COMMIT;
+
+VACUUM FULL;
