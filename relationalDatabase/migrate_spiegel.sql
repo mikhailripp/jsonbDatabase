@@ -54,7 +54,7 @@ FROM
 		sections.publisher_id = publishers.publisher_id
 	)
 WHERE publishers.name = 'spiegel'
-  AND sections.name = data->>'channel';
+  AND sections.name = articles.data->>'channel';
 
 INSERT INTO article_authors (article_id, author_id)
 SELECT articles_rel.article_id, authors.author_id
