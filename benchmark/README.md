@@ -22,7 +22,7 @@ docker compose exec -T db sh /tmp/run_baseline.sh /tmp/pgbench.sql /tmp/lauf-nac
 ```
 
 ## Benchmark-Ergebnisse
-Mit pgbench wurden 52 Abfrage- und Parameterfaelle vor und nach der Optimierung je dreimal gemessen. Zwei B-Tree-Indizes auf JSONB-Feldern beschleunigten 5 von 6 getesteten Filtern. Beim Spiegel-Filter Fernweh sank die mediane Laufzeit von 279,55 ms auf 2,56 ms (−99,1 %). Beim häufigeren Filter default blieb PostgreSQL beim sequenziellen Scan. Siehe dazu comparison/summary.csv
+Mit pgbench wurden 52 Abfragefaelle vor und nach der Optimierung je dreimal gemessen. Zwei B-Tree-Indizes auf JSONB-Feldern beschleunigten 5 von 6 getesteten Filtern. Beim Spiegel-Filter Fernweh sank die mediane Laufzeit von 279,55 ms auf 2,56 ms (−99,1 %). Beim häufigeren Filter default blieb PostgreSQL beim sequenziellen Scan. Siehe dazu comparison/summary.csv
 
 ## Sonstiges
 
