@@ -13,13 +13,22 @@ Insgesamt haben alle ihren Teil gut erledigt und gleichwertig zum Ergebnis beige
 
 ## Abgabe 2 (21.12.26)
 In unserer Gruppe haben wir die Aufgaben wie folgt aufgeteilt:
-- ...
+- Tobias:
+  - relational schema
+  - datenmigration von jsonb
+  - custom queries
+- Sebastian:
+  - relational schema
+- Mikhail:
+  - Queries von jsonb zu relational übersetzt
 - Alec:
+  - datenmigration von jsonb
+  - Queries von jsonb zu relational übersetzt
   - mehrere queries überarbeitet
-  - neue queries erstellt, die für jsonb-Tabellen schon vorhanden waren, für die relationalen Tabellen aber gefehlt haben (authors_with_most_versatility.sq, avg_num_topics.sql, popular_hours.sql)
   - pgbench-Templates erstellt
   - Benchmarks ausgeführt
   - Ergebnisse gesammelt. 
+Insgesamt haben alle ihren Teil gut erledigt und gleichwertig zum Ergebnis beigetragen
 
 ## Aufgabe 2: Relationales Schema und Fragestellungen
 
