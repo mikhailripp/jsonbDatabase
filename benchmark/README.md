@@ -29,36 +29,42 @@ Mit pgbench wurden 52 Abfrage- und Parameterfaelle vor und nach der Optimierung 
 - `optimize.sql`: Anlegen der Indizes fuer `subchannel` (Spiegel) und `sectionId` (Guardian).
 - `comparison/`: Messwerte jeweils vor- und nach dem Anlegen der Indizes
 
-## Relationale Benchmark-Grundlage
+## Aufgabe 2: Relationale Benchmarks
 
-Die Ausfuehrungsanleitung fuer Aufgabe 2 und der neu gemessene JSONB-Vergleich stehen in [`relational/README.md`](relational/README.md). Die Befehle und Messwerte oben gehoeren zu Aufgabe 1.
+### Vorbereitung
 
-`relationalDatabase/create.psql` erzeugt das Schema und migriert aus den JSONB-Tabellen.
-Stand der Verifikation: 37.052 Spiegel- und 25.000 Guardian-Artikel, 62 Spiegel-Subchannels und
-161.538 Guardian-Artikel-Themen-Zuordnungen. Alle Abfragen unter `relationalDatabase/queries/` laufen.
+Aus dem Repo-Root ausführen. Voraussetzung: `documentdb` enthält beide JSONB-Tabellen aus Aufgabe 1. Die Migration liest aus den JSONB-Tabellen.
 
-**Direkt paarbar** (gleiche Information, gleiche Filterwerte; Array-Reihenfolge nicht garantiert):
-`authors_with_most_versatility`, `popular_hours`, `pubdate`, `search_fulltext`, `search_regex`,
-`sentence_count`, `simple_filtering`, `string_occurences`, `word_count` (jeweils Spiegel und Guardian)
-sowie `text_length` fuer Spiegel. Spiegel filtert ueber `subchannel`; Guardian
-`sectionId='technology'` entspricht `sections.name='Technology'`.
+```sh
+export COMPOSE_FILE=/absoluter/pfad/zur/kurs/docker-compose.yaml
+DB=relational_bench_1
+docker compose exec -T db createdb -U postgres -T documentdb "$DB"
+docker compose cp relationalDatabase db:/tmp/
+docker compose cp benchmark/relational db:/tmp/
+docker compose cp benchmark/run_baseline.sh db:/tmp/run_baseline.sh
+docker compose exec -T -e PGTZ=UTC db psql -X -v ON_ERROR_STOP=1 -U postgres -d "$DB" -f /tmp/relationalDatabase/create.psql
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d "$DB" -c 'DROP INDEX IF EXISTS public.pgbench_spiegel_subchannel_idx, public.pgbench_guardian_section_idx;'
+```
 
-**Bewusste Abweichungen:**
 
-- `array_extract`: relational werden normalisierte Listen (Spiegel: Themen, Guardian: Autoren) statt
-  der rohen JSONB-Breadcrumbs- bzw. Tag-ID-Listen extrahiert.
-- `avg_num_topics`: relational zaehlt je Artikel nur unterschiedliche Themen; JSONB zaehlt auch
-  doppelte Listeneintraege. Guardian wertet relational nur Keyword-Themen aus, JSONB alle Tags
-  einschliesslich Contributors.
-- `group_topics`: relational dedupliziert Themenzuordnungen; bei Spiegel weicht die Zuordnungszahl
-  dadurch leicht von JSONB ab (145.074 statt 145.142 Listeneintraege). Guardian gruppiert relational
-  nach Keyword-Themen; die JSONB-Abfrage gruppiert dort nach `sectionId`.
-- `word_sentences_count`: bei Guardian verwendet JSONB das gespeicherte `wordcount`, relational die
-  aus dem Text berechnete Wortzahl. Spiegel ist direkt vergleichbar.
-- `text_length`: relational zusaetzlich fuer Guardian; JSONB nur Spiegel.
+### Ausführen
 
-**Nur relational:** Die drei Custom Queries `author_topic_rank`, `authors_no_rel` (Autoren ohne
-gemeinsame Artikel) und `collaboration_distance` (bis drei Hops ab einem Autor) haben keine
-gemessene JSONB-Entsprechung.
+1. JSONB-Vergleich und relationalen Benchmark ohne Zusatzindizes ausführen.
+2. Relationale Indizes anlegen und erneut messen.
+3. Ergebnisse aus dem Container holen.
+
+```sh
+docker compose exec -T -e PGDATABASE="$DB" -e PGTZ=UTC db sh /tmp/run_baseline.sh /tmp/relational/jsonb_compare.sql "/tmp/$DB/jsonb"
+docker compose exec -T -e PGDATABASE="$DB" -e PGTZ=UTC db sh /tmp/run_baseline.sh /tmp/relational/pgbench.sql "/tmp/$DB/before"
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d "$DB" -f /tmp/relational/optimize.sql
+docker compose exec -T -e PGDATABASE="$DB" -e PGTZ=UTC db sh /tmp/run_baseline.sh /tmp/relational/pgbench.sql "/tmp/$DB/after"
+docker compose cp "db:/tmp/$DB" "./$DB"
+```
+
+Anschließend stehen die Messwerte in `jsonb/metrics.csv`, `before/metrics.csv` und `after/metrics.csv` im Ergebnisordner.
+
+### Benchmark-Ergebnisse
+
+Wir vergleichen JSONB-Abfragen mit relationalen Abfragen. Die drei neuen relationalen Abfragen haben keine zugehörige JSONB-Abfrage, deshalb ist hier kein Vergleich möglich. Die Mediane stehen in [`relational/results/summary.csv`](relational/results/summary.csv).
 
 
