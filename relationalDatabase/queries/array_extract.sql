@@ -1,3 +1,6 @@
+-- Relational adaptation: lists are reconstructed from normalized junctions.
+-- Spiegel uses topics and Guardian author names, rather than the raw
+-- breadcrumbs/tag-id lists of the JSONB source query.
 SELECT articles_rel.external_id AS id, array_agg(topics.topic) AS topics
 FROM articles_rel
 JOIN publishers ON publishers.publisher_id = articles_rel.publisher_id

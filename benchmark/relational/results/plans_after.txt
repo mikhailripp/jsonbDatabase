@@ -1,0 +1,59 @@
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.29..47.65 rows=22 width=53) (actual time=0.039..0.303 rows=45 loops=1)
+   Buffers: shared hit=1 read=47
+   ->  Seq Scan on publishers p  (cost=0.00..1.02 rows=1 width=8) (actual time=0.005..0.006 rows=1 loops=1)
+         Filter: (name = 'spiegel'::text)
+         Rows Removed by Filter: 1
+         Buffers: shared hit=1
+   ->  Index Scan using rel_bench_publisher_subchannel on articles_rel a  (cost=0.29..46.40 rows=22 width=61) (actual time=0.032..0.289 rows=45 loops=1)
+         Index Cond: ((publisher_id = p.publisher_id) AND (subchannel = 'Fernweh'::text))
+         Buffers: shared read=47
+ Planning:
+   Buffers: shared hit=261
+ Planning Time: 0.602 ms
+ Execution Time: 0.340 ms
+(13 rows)
+
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=144.09..5867.37 rows=10127 width=53) (actual time=1.309..20.327 rows=20198 loops=1)
+   Buffers: shared hit=47 read=3602
+   ->  Seq Scan on publishers p  (cost=0.00..1.02 rows=1 width=8) (actual time=0.003..0.007 rows=1 loops=1)
+         Filter: (name = 'spiegel'::text)
+         Rows Removed by Filter: 1
+         Buffers: shared hit=1
+   ->  Bitmap Heap Scan on articles_rel a  (cost=144.09..5765.08 rows=10127 width=61) (actual time=1.304..18.014 rows=20198 loops=1)
+         Recheck Cond: ((publisher_id = p.publisher_id) AND (subchannel = 'default'::text))
+         Heap Blocks: exact=3628
+         Buffers: shared hit=46 read=3602
+         ->  Bitmap Index Scan on rel_bench_publisher_subchannel  (cost=0.00..141.56 rows=10127 width=0) (actual time=0.933..0.933 rows=20198 loops=1)
+               Index Cond: ((publisher_id = p.publisher_id) AND (subchannel = 'default'::text))
+               Buffers: shared hit=1 read=19
+ Planning Time: 0.083 ms
+ Execution Time: 21.168 ms
+(15 rows)
+
+                                                                          QUERY PLAN                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.29..554.35 rows=272 width=53) (actual time=0.024..0.351 rows=68 loops=1)
+   Buffers: shared hit=12 read=58
+   ->  Seq Scan on sections s  (cost=0.00..2.42 rows=1 width=8) (actual time=0.009..0.010 rows=1 loops=1)
+         Filter: (name = 'Law'::text)
+         Rows Removed by Filter: 113
+         Buffers: shared hit=1
+   ->  Nested Loop  (cost=0.29..548.91 rows=301 width=61) (actual time=0.014..0.334 rows=68 loops=1)
+         Buffers: shared hit=11 read=58
+         ->  Seq Scan on publishers p  (cost=0.00..1.02 rows=1 width=8) (actual time=0.001..0.002 rows=1 loops=1)
+               Filter: (name = 'guardian'::text)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=1
+         ->  Index Scan using rel_bench_publisher_section on articles_rel a  (cost=0.29..544.88 rows=301 width=69) (actual time=0.012..0.321 rows=68 loops=1)
+               Index Cond: ((publisher_id = p.publisher_id) AND (section_id = s.section_id))
+               Buffers: shared hit=10 read=58
+ Planning:
+   Buffers: shared hit=56 read=6
+ Planning Time: 0.400 ms
+ Execution Time: 0.368 ms
+(19 rows)
+

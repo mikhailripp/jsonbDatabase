@@ -1,0 +1,66 @@
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.00..6168.35 rows=27 width=54) (actual time=0.753..14.288 rows=45 loops=1)
+   Join Filter: (p.publisher_id = a.publisher_id)
+   Buffers: shared hit=123 read=5269
+   ->  Seq Scan on publishers p  (cost=0.00..1.02 rows=1 width=8) (actual time=0.008..0.010 rows=1 loops=1)
+         Filter: (name = 'spiegel'::text)
+         Rows Removed by Filter: 1
+         Buffers: shared hit=1
+   ->  Seq Scan on articles_rel a  (cost=0.00..6166.65 rows=54 width=62) (actual time=0.743..14.265 rows=45 loops=1)
+         Filter: (subchannel = 'Fernweh'::text)
+         Rows Removed by Filter: 62007
+         Buffers: shared hit=122 read=5269
+ Planning:
+   Buffers: shared hit=227
+ Planning Time: 0.721 ms
+ Execution Time: 14.336 ms
+(15 rows)
+
+                                                        QUERY PLAN                                                         
+---------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=1.04..6331.65 rows=10013 width=54) (actual time=0.055..16.663 rows=20198 loops=1)
+   Hash Cond: (a.publisher_id = p.publisher_id)
+   Buffers: shared hit=155 read=5237
+   ->  Seq Scan on articles_rel a  (cost=0.00..6166.65 rows=20026 width=62) (actual time=0.024..13.704 rows=20198 loops=1)
+         Filter: (subchannel = 'default'::text)
+         Rows Removed by Filter: 41854
+         Buffers: shared hit=154 read=5237
+   ->  Hash  (cost=1.02..1.02 rows=1 width=8) (actual time=0.010..0.010 rows=1 loops=1)
+         Buckets: 1024  Batches: 1  Memory Usage: 9kB
+         Buffers: shared hit=1
+         ->  Seq Scan on publishers p  (cost=0.00..1.02 rows=1 width=8) (actual time=0.004..0.004 rows=1 loops=1)
+               Filter: (name = 'spiegel'::text)
+               Rows Removed by Filter: 1
+               Buffers: shared hit=1
+ Planning Time: 0.165 ms
+ Execution Time: 17.451 ms
+(16 rows)
+
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=2.44..6190.72 rows=272 width=54) (actual time=2.736..17.424 rows=68 loops=1)
+   Join Filter: (p.publisher_id = a.publisher_id)
+   Buffers: shared hit=188 read=5205
+   ->  Seq Scan on publishers p  (cost=0.00..1.02 rows=1 width=8) (actual time=0.003..0.004 rows=1 loops=1)
+         Filter: (name = 'guardian'::text)
+         Rows Removed by Filter: 1
+         Buffers: shared hit=1
+   ->  Hash Join  (cost=2.44..6182.90 rows=544 width=62) (actual time=2.732..17.409 rows=68 loops=1)
+         Hash Cond: (a.section_id = s.section_id)
+         Buffers: shared hit=187 read=5205
+         ->  Seq Scan on articles_rel a  (cost=0.00..6011.52 rows=62052 width=70) (actual time=0.006..11.367 rows=62052 loops=1)
+               Buffers: shared hit=186 read=5205
+         ->  Hash  (cost=2.42..2.42 rows=1 width=8) (actual time=0.013..0.014 rows=1 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on sections s  (cost=0.00..2.42 rows=1 width=8) (actual time=0.007..0.007 rows=1 loops=1)
+                     Filter: (name = 'Law'::text)
+                     Rows Removed by Filter: 113
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=60 read=5
+ Planning Time: 0.315 ms
+ Execution Time: 17.445 ms
+(23 rows)
+

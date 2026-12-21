@@ -64,6 +64,7 @@ CREATE TABLE articles_rel (
 	external_id text NOT NULL CHECK (external_id <> ''),
 
 	section_id bigint REFERENCES sections,
+	subchannel text CHECK (subchannel <> ''),
 	intro text CHECK (intro <> ''),
 	content text CHECK (content <> ''),
 	published_at timestamptz,

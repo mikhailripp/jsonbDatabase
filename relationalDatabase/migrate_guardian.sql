@@ -69,10 +69,17 @@ WHERE "type" = 'keyword'
 -- topic already exists (e.g. spiegel)
 ON CONFLICT DO NOTHING;
 
---INSERT INTO article_topics (article_id, topic_id)
---SELECT articles_rel.article_id, topics.topic_id
---FROM guardian_articles
---JOIN jsonb_to_recordset(data->'tags') tags("type" text, "webTitle" text)
---	ON (tags."type" = 'keyword')
---JOIN articles_rel ON (articles_rel.external_id = guardian_articles.data->>'id')
---JOIN topics ON (topics.topic = tags."webTitle");
+INSERT INTO article_topics (article_id, topic_id)
+SELECT DISTINCT articles_rel.article_id, topics.topic_id
+FROM guardian_articles
+JOIN jsonb_to_recordset(guardian_articles.data->'tags')
+    tags("type" text, "webTitle" text)
+    ON tags."type" = 'keyword'
+JOIN articles_rel
+    ON articles_rel.external_id = guardian_articles.data->>'id'
+JOIN publishers
+    ON publishers.publisher_id = articles_rel.publisher_id
+JOIN topics
+    ON topics.topic = tags."webTitle"
+WHERE publishers.name = 'guardian'
+ON CONFLICT DO NOTHING;
